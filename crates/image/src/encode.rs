@@ -4,13 +4,13 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::ViewError;
+use crate::ImageError;
 use crate::image::Image;
 
 /// Colors an indexed PNG can hold.
 const MAX_PALETTE: usize = 256;
 
-pub(crate) fn png(image: &Image) -> Result<Vec<u8>, ViewError> {
+pub(crate) fn png(image: &Image) -> Result<Vec<u8>, ImageError> {
     let mut out = Vec::new();
     let mut encoder = png::Encoder::new(&mut out, image.width, image.height);
     encoder.set_compression(png::Compression::Best);
@@ -51,8 +51,8 @@ pub(crate) fn png(image: &Image) -> Result<Vec<u8>, ViewError> {
     Ok(out)
 }
 
-fn png_err(err: png::EncodingError) -> ViewError {
-    ViewError::Png(err.to_string())
+fn png_err(err: png::EncodingError) -> ImageError {
+    ImageError::Png(err.to_string())
 }
 
 /// The image's colors in order of first appearance, if they fit a palette.

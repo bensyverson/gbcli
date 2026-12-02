@@ -120,7 +120,7 @@ impl<'a> Collector<'a> {
             None => frames,
         };
         let mut image = gbcli_view::filmstrip(&frames)
-            .and_then(|i| i.scaled(scale))
+            .and_then(|i| i.scaled(scale).map_err(Into::into))
             .map_err(fail)?;
         if let Some(r) = crop {
             image = image.label(LabelKey::Detail, r.crop_label());
@@ -137,7 +137,7 @@ impl<'a> Collector<'a> {
                 *text = label.clone();
             }
         }
-        let bytes = image.png().map_err(fail)?;
+        let bytes = image.png().map_err(|e| fail(e.into()))?;
         self.files.write(&self.args.path, &bytes)?;
         let beyond_cap = self.beyond_cap.get();
         if beyond_cap > 0 {

@@ -7,7 +7,7 @@ use gbcli_core::{Core, FrameTag, PixelBuf, Pixels, PpuMode, PpuStatus, Ticks, Vb
 
 use crate::ViewError;
 use crate::colors::DMG_GRAYS;
-use crate::image::{Image, LabelKey, Rect, crop_rows};
+use gbcli_image::{Image, LabelKey, Rect, crop_rows};
 
 /// Which frame to take.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

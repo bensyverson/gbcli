@@ -1,7 +1,7 @@
 //! An RGB raster with labels, and the geometry every view shares: crops,
 //! nearest-neighbor integer scaling, blits and outlines.
 
-use crate::ViewError;
+use crate::ImageError;
 use crate::encode;
 
 /// The scale a screenshot gets when the caller names none.
@@ -30,18 +30,18 @@ impl Rect {
 
 /// The pixels of a `width`×`height` row-major raster inside `rect`, which
 /// must be non-empty and lie wholly inside it.
-pub(crate) fn crop_rows<T: Copy>(
+pub fn crop_rows<T: Copy>(
     pixels: &[T],
     width: u32,
     height: u32,
     rect: Rect,
-) -> Result<Vec<T>, ViewError> {
+) -> Result<Vec<T>, ImageError> {
     let inside = rect.width > 0
         && rect.height > 0
         && rect.x.checked_add(rect.width).is_some_and(|r| r <= width)
         && rect.y.checked_add(rect.height).is_some_and(|b| b <= height);
     if !inside {
-        return Err(ViewError::CropOutside {
+        return Err(ImageError::CropOutside {
             rect,
             width,
             height,
@@ -106,7 +106,7 @@ impl Image {
         self.pixels[(y * self.width + x) as usize]
     }
 
-    pub(crate) fn set(&mut self, x: u32, y: u32, color: u32) {
+    pub fn set(&mut self, x: u32, y: u32, color: u32) {
         if x < self.width && y < self.height {
             self.pixels[(y * self.width + x) as usize] = color;
         }
@@ -127,9 +127,9 @@ impl Image {
     }
 
     /// Each pixel as a `factor`×`factor` block (nearest neighbor; no smoothing).
-    pub fn scaled(&self, factor: u32) -> Result<Image, ViewError> {
+    pub fn scaled(&self, factor: u32) -> Result<Image, ImageError> {
         if !(1..=MAX_SCALE).contains(&factor) {
-            return Err(ViewError::BadScale { scale: factor });
+            return Err(ImageError::BadScale { scale: factor });
         }
         let width = self.width * factor;
         let mut pixels = Vec::with_capacity((width * self.height * factor) as usize);
@@ -152,7 +152,7 @@ impl Image {
 
     /// The part of the image inside `rect`, which must be non-empty and lie
     /// wholly inside it.
-    pub fn cropped(&self, rect: Rect) -> Result<Image, ViewError> {
+    pub fn cropped(&self, rect: Rect) -> Result<Image, ImageError> {
         let pixels = crop_rows(&self.pixels, self.width, self.height, rect)?;
         Ok(Image {
             width: rect.width,
@@ -164,7 +164,7 @@ impl Image {
     }
 
     /// Copies `src` with its top-left corner at (`x`, `y`), clipping at the edges.
-    pub(crate) fn blit(&mut self, src: &Image, x: u32, y: u32) {
+    pub fn blit(&mut self, src: &Image, x: u32, y: u32) {
         for sy in 0..src.height {
             for sx in 0..src.width {
                 self.set(x + sx, y + sy, src.pixel(sx, sy));
@@ -174,7 +174,7 @@ impl Image {
 
     /// A one-pixel outline of a `width`×`height` rectangle at (`x`, `y`) that
     /// wraps around the image's edges, as the PPU's viewport wraps the map.
-    pub(crate) fn outline_wrapped(&mut self, x: u32, y: u32, width: u32, height: u32, color: u32) {
+    pub fn outline_wrapped(&mut self, x: u32, y: u32, width: u32, height: u32, color: u32) {
         let (w, h) = (self.width, self.height);
         for dx in 0..width {
             self.set((x + dx) % w, y % h, color);
@@ -189,7 +189,7 @@ impl Image {
     /// The image as PNG bytes: palette-indexed when it has at most 256
     /// colors, else 8-bit RGB, with its labels as text chunks. The same image
     /// always gives the same bytes.
-    pub fn png(&self) -> Result<Vec<u8>, ViewError> {
+    pub fn png(&self) -> Result<Vec<u8>, ImageError> {
         encode::png(self)
     }
 }

@@ -11,6 +11,7 @@ members = [
     "crates/cli",
     "crates/gbcli",
     "crates/corpus",
+    "crates/image",
     "crates/view",
     "crates/audio",
     "crates/build",
@@ -35,6 +36,7 @@ gbcli-protocol = { path = "crates/protocol" }
 gbcli-bundle = { path = "crates/bundle" }
 gbcli-server = { path = "crates/server" }
 gbcli-cli = { path = "crates/cli" }
+gbcli-image = { path = "crates/image" }
 gbcli-view = { path = "crates/view" }
 gbcli-audio = { path = "crates/audio" }
 gbcli-build = { path = "crates/build" }

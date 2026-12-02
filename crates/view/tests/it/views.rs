@@ -6,8 +6,8 @@ use crate::common;
 use common::*;
 use gbcli_core::{Budget, Core, IoReg, Pixels, StepUnit, Ticks, VblankKind};
 use gbcli_view::{
-    DMG_GRAYS, FrameChoice, FrameSource, MapChoice, Rect, TilePalette, ViewError, capture, diff,
-    filmstrip, oam_sheet, sheet, tilemap, tileset,
+    DMG_GRAYS, FrameChoice, FrameSource, ImageError, MapChoice, Rect, TilePalette, ViewError,
+    capture, diff, filmstrip, oam_sheet, sheet, tilemap, tileset,
 };
 
 fn text_contains(png: &[u8], needle: &str) -> bool {
@@ -161,8 +161,8 @@ fn bad_requests_are_refused() {
     let core = dmg_scene();
     let frame = capture(&core, FrameChoice::Complete).unwrap();
     let image = frame.image();
-    assert!(matches!(image.scaled(0), Err(ViewError::BadScale { .. })));
-    assert!(matches!(image.scaled(17), Err(ViewError::BadScale { .. })));
+    assert!(matches!(image.scaled(0), Err(ImageError::BadScale { .. })));
+    assert!(matches!(image.scaled(17), Err(ImageError::BadScale { .. })));
     let outside = Rect {
         x: 150,
         y: 0,
@@ -171,7 +171,7 @@ fn bad_requests_are_refused() {
     };
     assert!(matches!(
         image.cropped(outside),
-        Err(ViewError::CropOutside { .. })
+        Err(ImageError::CropOutside { .. })
     ));
     let empty = Rect {
         width: 0,
@@ -179,7 +179,7 @@ fn bad_requests_are_refused() {
     };
     assert!(matches!(
         image.cropped(empty),
-        Err(ViewError::CropOutside { .. })
+        Err(ImageError::CropOutside { .. })
     ));
     assert!(matches!(filmstrip(&[]), Err(ViewError::NoFrames)));
     assert!(matches!(

@@ -9,7 +9,7 @@ publish.workspace = true
 [dependencies]
 gbcli-pixels.workspace = true
 gbcli-protocol.workspace = true
-gbcli-view.workspace = true
+gbcli-image.workspace = true
 
 [lints]
 workspace = true

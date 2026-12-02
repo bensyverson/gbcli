@@ -1,7 +1,7 @@
 //! A preview: the image enlarged with its 8x8 grid drawn, for looking only.
 
-use gbcli_view::Image;
-use gbcli_view::colors::{GAP, TRANSPARENT};
+use gbcli_image::Image;
+use gbcli_image::colors::{GAP, TRANSPARENT};
 
 use gbcli_pixeltext::{Raster, TILE};
 

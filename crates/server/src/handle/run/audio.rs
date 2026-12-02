@@ -315,10 +315,10 @@ fn write_image(
     let scale = out.scale.unwrap_or(default);
     let image = image
         .scaled(scale)
-        .map_err(|e| audio_failure(AudioError::Image(e)))?;
+        .map_err(|e| audio_failure(AudioError::Image(e.into())))?;
     let bytes = image
         .png()
-        .map_err(|e| audio_failure(AudioError::Image(e)))?;
+        .map_err(|e| audio_failure(AudioError::Image(e.into())))?;
     files.write(&out.path, &bytes)?;
     Ok(ImageMade {
         path: out.path.clone(),

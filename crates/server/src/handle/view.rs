@@ -114,8 +114,8 @@ fn write_png(
 ) -> Result<ImageMade, Failure> {
     let failed = |e: ViewError| view_failure(&e, &|n| n as i64, &TimeBase::PowerOn);
     let scale = scale.unwrap_or(DEFAULT_SCALE);
-    let image = image.scaled(scale).map_err(failed)?;
-    let bytes = image.png().map_err(failed)?;
+    let image = image.scaled(scale).map_err(|e| failed(e.into()))?;
+    let bytes = image.png().map_err(|e| failed(e.into()))?;
     files.write(path, &bytes)?;
     Ok(ImageMade {
         path: path.to_string(),

@@ -6,7 +6,7 @@ use gbcli_core::PixelBuf;
 use crate::ViewError;
 use crate::colors::{CHANGED, GAP};
 use crate::frame::Frame;
-use crate::image::{Image, LabelKey, Rect};
+use gbcli_image::{Image, LabelKey, Rect};
 
 /// The gap between cells, in native pixels.
 const GAP_PX: u32 = 1;

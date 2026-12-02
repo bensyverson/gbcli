@@ -2,8 +2,8 @@
 //! with tile boundaries marked and, for the whole font, the columns past
 //! each glyph's width tinted.
 
-use gbcli_view::Image;
-use gbcli_view::colors::{DMG_GRAYS, GAP};
+use gbcli_image::Image;
+use gbcli_image::colors::{DMG_GRAYS, GAP};
 
 use crate::layout::Line;
 use crate::model::{Font, HEIGHT};

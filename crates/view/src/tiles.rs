@@ -9,7 +9,7 @@ use gbcli_engine::inspect::video::{
 
 use crate::ViewError;
 use crate::colors::{Colors, GAP, TRANSPARENT, TilePalette, VIEWPORT, display_register};
-use crate::image::{Image, LabelKey};
+use gbcli_image::{Image, LabelKey};
 
 const VRAM_BANK: usize = 0x2000;
 /// Tiles per row of a tileset bank, as VRAM viewers lay them out.

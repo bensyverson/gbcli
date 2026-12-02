@@ -1,8 +1,7 @@
 use std::fmt;
 
 use gbcli_core::{CoreError, FrameTag};
-
-use crate::image::Rect;
+use gbcli_image::{ImageError, Rect};
 
 #[derive(Debug)]
 pub enum ViewError {
@@ -39,6 +38,24 @@ impl From<CoreError> for ViewError {
     }
 }
 
+impl From<ImageError> for ViewError {
+    fn from(err: ImageError) -> Self {
+        match err {
+            ImageError::BadScale { scale } => ViewError::BadScale { scale },
+            ImageError::CropOutside {
+                rect,
+                width,
+                height,
+            } => ViewError::CropOutside {
+                rect,
+                width,
+                height,
+            },
+            ImageError::Png(text) => ViewError::Png(text),
+        }
+    }
+}
+
 impl fmt::Display for ViewError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -49,7 +66,7 @@ impl fmt::Display for ViewError {
                 crate::frame::describe_tag(tag)
             ),
             ViewError::BadScale { scale } => {
-                write!(f, "scale {scale} is outside 1-{}", crate::image::MAX_SCALE)
+                write!(f, "scale {scale} is outside 1-{}", gbcli_image::MAX_SCALE)
             }
             ViewError::CropOutside {
                 rect,

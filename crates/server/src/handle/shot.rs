@@ -130,15 +130,15 @@ pub(super) fn take(
     let mut image = frame.image();
     let mut region = frame;
     if let Some(r) = args.crop.map(rect) {
-        let fail = |e| view_failure(&e, &rebase, &base);
-        image = image.cropped(r).map_err(fail)?;
+        let fail = |e: ViewError| view_failure(&e, &rebase, &base);
+        image = image.cropped(r).map_err(|e| fail(e.into()))?;
         region = region.cropped(r).map_err(fail)?;
     }
     let screen = gbcli_view::screen(&region);
     let scale = args.scale.unwrap_or(DEFAULT_SCALE);
     let mut image = image
         .scaled(scale)
-        .map_err(|e| view_failure(&e, &rebase, &base))?;
+        .map_err(|e| view_failure(&ViewError::from(e), &rebase, &base))?;
     let made = ShotMade {
         path: args.path.clone(),
         width: image.width,
@@ -155,7 +155,9 @@ pub(super) fn take(
             *text = made.frame_label();
         }
     }
-    let bytes = image.png().map_err(|e| view_failure(&e, &rebase, &base))?;
+    let bytes = image
+        .png()
+        .map_err(|e| view_failure(&ViewError::from(e), &rebase, &base))?;
     files.write(&args.path, &bytes)?;
     Ok(made)
 }

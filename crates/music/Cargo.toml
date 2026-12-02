@@ -6,10 +6,18 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+# The song model, both readers, the writers and the RGBDS and blob emitters
+# use std only. `piano` adds the piano roll, which draws through the audio
+# and view crates (and so the emulator's C): a wasm32 consumer turns it off
+# with `default-features = false`.
+[features]
+default = ["piano"]
+piano = ["dep:gbcli-core", "dep:gbcli-audio", "dep:gbcli-view"]
+
 [dependencies]
-gbcli-core.workspace = true
-gbcli-audio.workspace = true
-gbcli-view.workspace = true
+gbcli-core = { workspace = true, optional = true }
+gbcli-audio = { workspace = true, optional = true }
+gbcli-view = { workspace = true, optional = true }
 
 [dev-dependencies]
 gbcli-engine.workspace = true

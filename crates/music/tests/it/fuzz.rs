@@ -5,7 +5,9 @@
 use crate::common;
 
 use common::samples;
-use gbcli_music::{Song, parse_text, piano_roll, read_song, read_uge, to_text, write_uge};
+#[cfg(feature = "piano")]
+use gbcli_music::piano_roll;
+use gbcli_music::{Song, parse_text, read_song, read_uge, to_text, write_uge};
 
 /// xorshift64: a fixed sequence, so a failure reproduces.
 struct Rng(u64);
@@ -32,6 +34,7 @@ fn check_song(song: &Song, what: &str) {
     let back =
         read_uge(&write_uge(song)).unwrap_or_else(|e| panic!("{what}: own uge refused: {e}"));
     assert!(back.song == *song, "{what}: .uge changed the song");
+    #[cfg(feature = "piano")]
     let _ = piano_roll(song);
 }
 

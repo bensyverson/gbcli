@@ -2,6 +2,11 @@
 //! canonical tracker-grid text form an agent can read and edit, conversion
 //! both ways, and a piano roll drawn from a song file without building it.
 //!
+//! The `piano` feature (on by default) is the piano roll and, with it, the
+//! audio and view crates and so the emulator's C. Without it the crate
+//! depends on nothing and builds for `wasm32-unknown-unknown`:
+//! `cargo build --target wasm32-unknown-unknown -p gbcli-music --no-default-features`.
+//!
 //! The text form is specified in design §12 (the 2026-11-07 music update)
 //! and taught by `gbcli help music`; [`EXAMPLE`] is a complete song in it.
 
@@ -11,6 +16,7 @@ mod error;
 mod example;
 mod model;
 mod notes;
+#[cfg(feature = "piano")]
 mod piano;
 mod playable;
 mod text;
@@ -26,6 +32,7 @@ pub use model::{
     ShortString, Song, WAVE_LEN, WAVES,
 };
 pub use notes::{EFFECTS, Effect, note_name, period_of};
+#[cfg(feature = "piano")]
 pub use piano::{PianoMade, piano_roll};
 pub use playable::{Unplayable, unplayable};
 pub use text::{FORMAT_LINE, parse_text, to_text};

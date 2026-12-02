@@ -7,6 +7,7 @@ mod blob;
 mod canonical;
 mod common;
 mod fuzz;
+#[cfg(feature = "piano")]
 mod piano;
 mod samples;
 mod short_blocks;

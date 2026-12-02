@@ -128,12 +128,14 @@ fn u32_at(bytes: &[u8], at: usize) -> u32 {
     u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap())
 }
 
+#[cfg(feature = "piano")]
 fn golden_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden")
 }
 
 /// Compares `bytes` with `tests/golden/<file>` byte for byte, or rewrites the
 /// golden when `GBCLI_BLESS=1`.
+#[cfg(feature = "piano")]
 pub fn assert_golden(file: &str, bytes: &[u8]) {
     let path = golden_dir().join(file);
     if std::env::var_os("GBCLI_BLESS").is_some_and(|v| v == "1") {

@@ -1,7 +1,7 @@
 //! What pixel text paints: blocks in file order, fill, keep, tiles and
 //! maps, comments, and the counts an image reports.
 
-use gbcli_pixels::{
+use gbcli_pixeltext::{
     EXAMPLE, MAX_SIDE, MAX_TEXT_SIDE, Palettes, Value, extension_of, frame_size, is_text_name,
     size_word,
 };
@@ -252,8 +252,6 @@ rows 0 2
     assert_eq!(p.line_at(8, 0), Some(18));
     assert_eq!(p.line_at(2, 2), Some(20));
     assert_eq!(p.line_at(0, 2), Some(5));
-    let png = gbcli_pixels::from_raster(&p.raster(&Palettes::default()).unwrap()).unwrap();
-    assert_eq!(png.line_at(0, 0), None, "a PNG has no lines");
 }
 
 #[test]

@@ -15,6 +15,7 @@ members = [
     "crates/audio",
     "crates/build",
     "crates/music",
+    "crates/pixeltext",
     "crates/pixels",
     "crates/font",
     "crates/flash",
@@ -38,6 +39,7 @@ gbcli-view = { path = "crates/view" }
 gbcli-audio = { path = "crates/audio" }
 gbcli-build = { path = "crates/build" }
 gbcli-music = { path = "crates/music" }
+gbcli-pixeltext = { path = "crates/pixeltext" }
 gbcli-pixels = { path = "crates/pixels" }
 gbcli-font = { path = "crates/font" }
 gbcli-flash = { path = "crates/flash" }

@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::error::PngError;
-use crate::model::{Picture, Raster, Rgb, Symbol, Value};
+use gbcli_pixeltext::PngError;
+use gbcli_pixeltext::{Picture, Raster, Rgb, Symbol, Value};
 
 /// The legend a PNG's opaque colors get, lightest first: digits, letters,
 /// then punctuation. `.` is clear's, and `#` and space are never legend

@@ -1,6 +1,6 @@
 //! Every parse error, pinned to its line, column, message and remedy.
 
-use gbcli_pixels::{FORMAT_LINE, Palettes, ParseError, parse_text, read};
+use gbcli_pixeltext::{FORMAT_LINE, Palettes, ParseError, parse_text};
 
 /// An 8x2 image whose legend is `0`, on lines 1-3.
 const H: &str = "format gbcli-pixels 1\nsize 8 2\ncolor 0 #ffffff\n";
@@ -487,27 +487,6 @@ fn every_parse_error_is_located_and_says_what_to_do() {
         check(c, parse_text(&c.text));
     }
 }
-
-#[test]
-fn a_file_that_isnt_utf8_is_located_to_its_line() {
-    let mut bytes = with("rows\n").into_bytes();
-    bytes.extend_from_slice(b"\xff\xfe\n");
-    let e = read(&bytes).expect_err("not UTF-8");
-    let gbcli_pixels::PixelsError::Text(e) = e else {
-        panic!("{e:?}")
-    };
-    assert_eq!(
-        e,
-        ParseError {
-            line: 5,
-            column: 1,
-            message: "this line is not UTF-8, so the file is neither a PNG nor pixel text".into(),
-            remedy: "an image file is a PNG, or UTF-8 text starting with `format gbcli-pixels 1`"
-                .into(),
-        }
-    );
-}
-
 #[test]
 fn a_value_that_doesnt_resolve_is_located_to_it() {
     let text = with("color 1 dmg 2\ncolor 2 forest 1\nrows\n01010101\n22222222\n");

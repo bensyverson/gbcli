@@ -1,7 +1,7 @@
 //! The canonical writer: rows by frame or band, tiles and a map, and the
 //! author's legend kept.
 
-use gbcli_pixels::{EXAMPLE, Layout, Palettes, Raster, from_raster, parse_text, to_text};
+use gbcli_pixeltext::{EXAMPLE, Layout, Palettes, to_text};
 
 use super::parse;
 
@@ -165,32 +165,4 @@ fn tiles_need_a_size_of_whole_tiles() {
         "the image is 10x8, which isn't whole 8x8 tiles, so it can't be written as tiles"
     );
     assert_eq!(e.remedy, "write it as rows: drop --tiles");
-}
-
-#[test]
-fn past_256_tiles_the_keys_grow_a_digit() {
-    // 17x16 tiles, each drawing its own number in its pixels.
-    let (w, h) = (17 * 8, 16 * 8);
-    let mut rgba = Vec::new();
-    for y in 0..h {
-        for x in 0..w {
-            let n = (y / 8) * 17 + x / 8;
-            let bit = (y % 8) * 8 + x % 8;
-            let on = bit < 16 && (n >> bit) & 1 == 1;
-            rgba.push(if on { [0, 0, 0, 255] } else { [255; 4] });
-        }
-    }
-    let raster = Raster {
-        width: w,
-        height: h,
-        rgba,
-    };
-    let picture = from_raster(&raster).unwrap();
-    assert_eq!(picture.tiles(), Some(272));
-    let text = to_text(&picture, Layout::Tiles).unwrap();
-    let map = text.split("map 0 0\n").nth(1).unwrap();
-    assert!(map.starts_with("000 001 002"), "{}", &map[..40]);
-    assert!(text.contains("tile 10f\n"));
-    let back = parse_text(&text).unwrap();
-    assert_eq!(back.raster(&Palettes::default()).unwrap(), raster);
 }

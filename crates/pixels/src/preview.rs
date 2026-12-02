@@ -3,7 +3,7 @@
 use gbcli_view::Image;
 use gbcli_view::colors::{GAP, TRANSPARENT};
 
-use crate::model::{Raster, TILE};
+use gbcli_pixeltext::{Raster, TILE};
 
 /// How many times larger a preview is than the image.
 pub const PREVIEW_SCALE: u32 = 4;

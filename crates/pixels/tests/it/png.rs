@@ -1,9 +1,12 @@
 //! PNG in and out, and the legend a PNG's colors are given.
 
 use gbcli_pixels::{
-    Form, Layout, MADE_SYMBOLS, MAX_SIDE, Raster, Value, decode_png, encode_png, from_raster,
-    is_png, read, to_text,
+    Form, Layout, MADE_SYMBOLS, MAX_SIDE, Palettes, ParseError, Raster, Value, decode_png,
+    encode_png, from_raster, is_png, parse_text, read, to_text,
 };
+
+/// An 8x2 image whose legend is `0`, on lines 1-3.
+const H: &str = "format gbcli-pixels 1\nsize 8 2\ncolor 0 #ffffff\n";
 
 fn raster(width: u32, rgba: Vec<[u8; 4]>) -> Raster {
     Raster {
@@ -244,4 +247,60 @@ fn tile_keys_count_legend_characters_not_the_builds_rgb555_colors() {
         .collect();
     let picture = from_raster(&raster(16, rgba)).unwrap();
     assert_eq!(picture.tiles(), Some(2));
+}
+
+#[test]
+fn past_256_tiles_the_keys_grow_a_digit() {
+    // 17x16 tiles, each drawing its own number in its pixels.
+    let (w, h) = (17 * 8, 16 * 8);
+    let mut rgba = Vec::new();
+    for y in 0..h {
+        for x in 0..w {
+            let n = (y / 8) * 17 + x / 8;
+            let bit = (y % 8) * 8 + x % 8;
+            let on = bit < 16 && (n >> bit) & 1 == 1;
+            rgba.push(if on { [0, 0, 0, 255] } else { [255; 4] });
+        }
+    }
+    let raster = Raster {
+        width: w,
+        height: h,
+        rgba,
+    };
+    let picture = from_raster(&raster).unwrap();
+    assert_eq!(picture.tiles(), Some(272));
+    let text = to_text(&picture, Layout::Tiles).unwrap();
+    let map = text.split("map 0 0\n").nth(1).unwrap();
+    assert!(map.starts_with("000 001 002"), "{}", &map[..40]);
+    assert!(text.contains("tile 10f\n"));
+    let back = parse_text(&text).unwrap();
+    assert_eq!(back.raster(&Palettes::default()).unwrap(), raster);
+}
+
+#[test]
+fn a_file_that_isnt_utf8_is_located_to_its_line() {
+    let mut bytes = format!("{H}rows\n").into_bytes();
+    bytes.extend_from_slice(b"\xff\xfe\n");
+    let e = read(&bytes).expect_err("not UTF-8");
+    let gbcli_pixels::PixelsError::Text(e) = e else {
+        panic!("{e:?}")
+    };
+    assert_eq!(
+        e,
+        ParseError {
+            line: 5,
+            column: 1,
+            message: "this line is not UTF-8, so the file is neither a PNG nor pixel text".into(),
+            remedy: "an image file is a PNG, or UTF-8 text starting with `format gbcli-pixels 1`"
+                .into(),
+        }
+    );
+}
+
+#[test]
+fn a_picture_made_from_a_png_has_no_lines() {
+    let p = crate::parse("format gbcli-pixels 1\nsize 8 1\ncolor k #000\nfill k\n");
+    assert_eq!(p.line_at(0, 0), Some(4));
+    let png = from_raster(&p.raster(&Palettes::default()).unwrap()).unwrap();
+    assert_eq!(png.line_at(0, 0), None, "a PNG has no lines");
 }

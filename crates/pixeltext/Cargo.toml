@@ -1,0 +1,12 @@
+[package]
+name = "gbcli-pixeltext"
+description = "gbcli's pixel text model, parser and writer: std only, no PNG, so it builds for a web target"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

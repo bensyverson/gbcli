@@ -1,13 +1,10 @@
 //! The pixels crate's integration tests, one binary: parsing, writing and
 //! converting images.
 
-mod canonical;
-mod errors;
 mod examples;
 mod fuzz;
 mod png;
 mod preview;
-mod text;
 
 use gbcli_pixels::{Palettes, Picture, Raster, parse_text};
 

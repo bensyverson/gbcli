@@ -189,9 +189,14 @@ dependencies = [
 name = "gbcli-pixels"
 version = "0.2.0"
 dependencies = [
+ "gbcli-pixeltext",
  "gbcli-view",
  "png",
 ]
+
+[[package]]
+name = "gbcli-pixeltext"
+version = "0.2.0"
 
 [[package]]
 name = "gbcli-protocol"

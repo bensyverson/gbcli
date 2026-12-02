@@ -79,6 +79,7 @@ fn host_ops() -> Vec<Op> {
         Op::Song(SongArgs {
             path: "theme.song".into(),
             descriptor: "song_theme".into(),
+            packed: false,
         }),
         Op::Font(FontArgs {
             file: yaff(),

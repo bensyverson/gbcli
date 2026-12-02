@@ -3,6 +3,7 @@
 //! own is a file beside this directory instead, saying why.
 
 mod asm;
+mod blob;
 mod canonical;
 mod common;
 mod fuzz;

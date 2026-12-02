@@ -6,6 +6,7 @@
 //! and taught by `gbcli help music`; [`EXAMPLE`] is a complete song in it.
 
 mod asm;
+mod blob;
 mod error;
 mod example;
 mod model;
@@ -16,6 +17,7 @@ mod text;
 mod uge;
 
 pub use asm::{AsmRefusal, descriptor_for, global_symbols, is_descriptor, rgbds_asm, rgbds_text};
+pub use blob::rgbds_blob;
 pub use error::{ParseError, SongError, UgeError};
 pub use example::EXAMPLE;
 pub use model::{

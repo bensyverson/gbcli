@@ -34,6 +34,7 @@ mod tests {
         Op::Song(SongArgs {
             path: path.into(),
             descriptor: "song_theme".into(),
+            packed: false,
         })
     }
 

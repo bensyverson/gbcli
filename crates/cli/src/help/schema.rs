@@ -112,10 +112,13 @@ pixels  file: PATH  text?: PATH  tiles?: true  png?: PATH  preview?: PATH
         frames?, tiles?, wrote: [{kind: "text"|"png"|"preview", path, bytes}]};
         on pixels_unreadable, error.result.pixels_problem: {path, line?,
         column?, x?, y?, message, remedy})
-song    path: PATH  descriptor: NAME  (a .uge or song text as RGBDS source for
-        hUGEDriver, as build converts assets/music; result.song_asm: {path,
-        descriptor, asm: TEXT (the bytes `gbcli song FILE --asm OUT` writes),
-        timer?: TMA (only when the song wants the timer interrupt)}; on
+song    path: PATH  descriptor: NAME  packed?: BOOL  (a .uge or song text as RGBDS
+        source for hUGEDriver, as build converts assets/music; result.song_asm:
+        {path, descriptor, asm: TEXT (the bytes `gbcli song FILE --asm OUT`
+        writes), timer?: TMA (only when the song wants the timer interrupt),
+        blob?: [BYTE] (with packed: the bytes hUGEDriver reads, every pointer
+        an offset from the first byte, routines as text, for a client with no
+        assembler)}; on
         song_unreadable, error.result.song_problem as `gbcli song` gives it)
 font    file: PATH  sample?: TEXT  preview?: PATH  fit?: PX
         (a .yaff font read; result.font: {path, glyphs, fixed, min_width?,

@@ -8,7 +8,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use gbcli_music::{SongError, descriptor_for, global_symbols, read_song, rgbds_asm, rgbds_text};
+use gbcli_music::{
+    SongError, descriptor_for, global_symbols, read_song, rgbds_asm, rgbds_blob, rgbds_text,
+};
 use gbcli_protocol::{ErrorBody, ErrorCode, ResultBody, SongArgs, SongAsm, SongBuilt, SongProblem};
 
 use crate::project::BuildError;
@@ -148,6 +150,7 @@ pub fn song(cwd: &Path, args: &SongArgs) -> Result<SongAsm, Box<ErrorBody>> {
         descriptor: args.descriptor.clone(),
         asm,
         timer: (s.timer_enabled != 0).then_some((s.timer_divider & 0xFF) as u8),
+        blob: args.packed.then(|| rgbds_blob(s)),
     })
 }
 

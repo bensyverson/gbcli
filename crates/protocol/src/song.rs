@@ -37,6 +37,10 @@ pub struct SongArgs {
     /// other label in it: an RGBDS symbol, letters, digits and `_`, not
     /// starting with a digit.
     pub descriptor: String,
+    /// Also answer the packed blob (`SongAsm::blob`), for a client with no
+    /// assembler. Absent means false.
+    #[serde(default)]
+    pub packed: bool,
 }
 
 /// What the `song` op answers.
@@ -54,6 +58,11 @@ pub struct SongAsm {
     /// `<descriptor>_TIMER` says; none when once per frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timer: Option<u8>,
+    /// With `packed`: the bytes hUGEDriver reads, laid out as `asm` is but
+    /// with every pointer an offset from the first byte (the descriptor),
+    /// and each routine's text in place of its machine code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blob: Option<Vec<u8>>,
 }
 
 /// A song file read, and what was made from it.
@@ -123,6 +132,7 @@ mod tests {
         let op = Op::Song(SongArgs {
             path: "assets/song/theme.uge".into(),
             descriptor: "song_theme".into(),
+            packed: false,
         });
         assert_eq!(request.op, op);
         assert_eq!(op.name(), "song");
@@ -134,6 +144,29 @@ mod tests {
     }
 
     #[test]
+    fn a_packed_request_asks_for_the_blob_and_the_answer_carries_it_as_bytes() {
+        let line =
+            r#"{"id":"1","op":"song","args":{"path":"a.song","descriptor":"d","packed":true}}"#;
+        match parse_request(line).expect("parses").op {
+            Op::Song(args) => assert!(args.packed),
+            other => panic!("{other:?}"),
+        }
+        let answer = ResultBody {
+            song_asm: Some(SongAsm {
+                path: "a.song".into(),
+                descriptor: "song_a".into(),
+                asm: String::new(),
+                timer: None,
+                blob: Some(vec![6, 21, 0]),
+            }),
+            ..ResultBody::default()
+        };
+        let json = serde_json::to_string(&answer).unwrap();
+        assert!(json.ends_with(r#""blob":[6,21,0]}}"#), "{json}");
+        assert_eq!(serde_json::from_str::<ResultBody>(&json).unwrap(), answer);
+    }
+
+    #[test]
     fn the_answer_carries_the_asm_as_text_and_the_timer_only_when_on() {
         let made = |timer| ResultBody {
             song_asm: Some(SongAsm {
@@ -141,6 +174,7 @@ mod tests {
                 descriptor: "song_a".into(),
                 asm: "song_a::\n".into(),
                 timer,
+                blob: None,
             }),
             ..ResultBody::default()
         };

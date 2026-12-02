@@ -278,7 +278,7 @@ pub fn descriptor_for(stem: &str) -> String {
 
 /// Points every order at the first stored pattern equal to the one it
 /// names (song.pas `OptimizeSong`).
-fn optimize(song: &mut Song) {
+pub(crate) fn optimize(song: &mut Song) {
     let first: Vec<i32> = song
         .patterns
         .iter()
@@ -299,15 +299,15 @@ fn optimize(song: &mut Song) {
 }
 
 /// What the export writes (codegen.pas `FindUsedStuff`).
-struct Used {
+pub(crate) struct Used {
     /// The highest instrument each bank plays (square, wave, noise), or -1.
     highest: [i64; 3],
-    highest_wave: i64,
-    patterns: HashSet<i32>,
+    pub(crate) highest_wave: i64,
+    pub(crate) patterns: HashSet<i32>,
 }
 
 impl Used {
-    fn of(song: &Song) -> Used {
+    pub(crate) fn of(song: &Song) -> Used {
         let mut used = Used {
             highest: [-1; 3],
             highest_wave: -1,
@@ -362,24 +362,24 @@ impl Used {
         used
     }
 
-    fn highest(&self, b: Bank) -> i64 {
+    pub(crate) fn highest(&self, b: Bank) -> i64 {
         self.highest[b as usize]
     }
 
     /// codegen.pas `InstrumentIsUsed`: at or below the bank's highest.
-    fn instrument(&self, n: i64, b: Bank) -> bool {
+    pub(crate) fn instrument(&self, n: i64, b: Bank) -> bool {
         n <= self.highest(b)
     }
 }
 
 /// 1-15 within its bank (utils.pas `ModInst`).
-fn slot_number(slot: usize) -> i64 {
+pub(crate) fn slot_number(slot: usize) -> i64 {
     (slot % crate::model::BANK_SIZE) as i64 + 1
 }
 
 /// The bank an instrument's stored type names, or its slot's when the type
 /// is out of range.
-fn bank(ins: &Instrument, slot: usize) -> Bank {
+pub(crate) fn bank(ins: &Instrument, slot: usize) -> Bank {
     match ins.type_code {
         0 => Bank::Square,
         1 => Bank::Wave,
@@ -474,7 +474,7 @@ fn instruments(scope: &str, song: &Song, b: Bank, limit: i64) -> String {
 
 /// instruments.pas `InstrumentToBytes`: the registers a note-on writes,
 /// with frequency 0 and the trigger bit set.
-fn instrument_bytes(ins: &Instrument, b: Bank) -> [u8; 4] {
+pub(crate) fn instrument_bytes(ins: &Instrument, b: Bank) -> [u8; 4] {
     let bit = |v: bool| u8::from(v);
     let envelope = ((ins.initial_volume & 0xF) << 4)
         | (bit(ins.volume_direction == 0) << 3)

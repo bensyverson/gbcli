@@ -6,7 +6,7 @@
 use std::fs;
 
 use gbcli_build::{build, song};
-use gbcli_music::{EXAMPLE, parse_text, rgbds_asm, write_uge};
+use gbcli_music::{EXAMPLE, parse_text, rgbds_asm, rgbds_blob, write_uge};
 use gbcli_protocol::{ErrorCode, SongArgs};
 
 use crate::common::{Temp, rgbds, starter};
@@ -16,7 +16,26 @@ fn args(path: &str, descriptor: &str) -> SongArgs {
     SongArgs {
         path: path.into(),
         descriptor: descriptor.into(),
+        packed: false,
     }
+}
+
+#[test]
+fn a_packed_request_also_answers_the_blob_and_a_plain_one_does_not() {
+    let temp = Temp::new("song-op-packed");
+    fs::write(temp.path("theme.song"), EXAMPLE).unwrap();
+    let plain = song(&temp.0, &args("theme.song", "song_t")).unwrap();
+    assert_eq!(plain.blob, None);
+    let packed = song(
+        &temp.0,
+        &SongArgs {
+            packed: true,
+            ..args("theme.song", "song_t")
+        },
+    )
+    .unwrap();
+    assert_eq!(packed.asm, plain.asm);
+    assert_eq!(packed.blob, Some(rgbds_blob(&parse_text(EXAMPLE).unwrap())));
 }
 
 #[test]

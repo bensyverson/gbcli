@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 
 /// The protocol this gbcli speaks. Bumped by one on every breaking wire
 /// change, including a new value of an enum a response carries, since the
-/// enums are closed; a new op or optional request field leaves it. The
+/// enums are closed; a new op or optional request field leaves it, unless a
+/// client sends it unasked, since an older gbcli refuses it (12, 14). The
 /// full rule is design §5's update of 2026-11-07 (leaf sUOJQb). A client
 /// checks it for equality with the version it was built against. 2 since
 /// leaf nin31Q: the `condition_error` stop reason, and `show`'s `ppu.mode`
@@ -42,8 +43,11 @@ use serde::{Deserialize, Serialize};
 /// since LoadHigh's `show_at` in `ldh test` (its leaf qMT4Z1): `RasterFrameScroll`
 /// gains `lcdc`, LCDC as each drawn line began, so a client can tell a line a
 /// program blanked (bit 0 clear) from a shown one; a document from before it
-/// reads as an empty array.
-pub const PROTOCOL_VERSION: u32 = 13;
+/// reads as an empty array. 14 since LoadHigh's packed songs: `SongArgs`
+/// gains `packed` and `SongAsm` gains `blob`. The field is optional, but
+/// requests refuse unknown fields, so a client that sends it checks for 14:
+/// a gbcli that speaks 13 may refuse it, as the released 0.2.0 does.
+pub const PROTOCOL_VERSION: u32 = 14;
 
 /// What `version` answers.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -86,7 +90,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&result).unwrap(),
-            r#"{"version":{"gbcli":"0.1.0","protocol":13,"sameboy":"abc","patch_set":"def"}}"#
+            r#"{"version":{"gbcli":"0.1.0","protocol":14,"sameboy":"abc","patch_set":"def"}}"#
         );
     }
 }
